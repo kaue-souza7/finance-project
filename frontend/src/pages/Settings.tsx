@@ -261,7 +261,11 @@ function NotificationsSection() {
         showMessage("info", "Notificações desativadas neste dispositivo.");
       }
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Não foi possível atualizar as notificações.";
+      const raw = err instanceof Error ? err.message : "";
+      const msg =
+        raw.includes("Web Push não configurado") || raw.includes("503")
+          ? "Notificações não configuradas no servidor. No Render, adicione as variáveis VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY e VAPID_SUBJECT e faça um novo deploy."
+          : raw || "Não foi possível atualizar as notificações.";
       showMessage("error", msg);
       refreshPermission();
     } finally {
