@@ -39,9 +39,44 @@ SMTP_USER=
 SMTP_PASSWORD=
 SMTP_FROM=
 SMTP_USE_TLS=true
+VAPID_PUBLIC_KEY=<chave-publica-base64url>
+VAPID_PRIVATE_KEY=<chave-privada-base64url>
+VAPID_SUBJECT=mailto:admin@finance.local
 DEBUG=false
 RATE_LIMIT_ENABLED=true
 ```
+
+## Web Push (VAPID)
+
+O backend envia notificações via Web Push nativo, sem Firebase ou OneSignal.
+Gere um par de chaves por ambiente:
+
+```bash
+cd backend
+python -m scripts.generate_vapid_keys --write
+```
+
+O comando grava `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `VAPID_SUBJECT` no
+`.env` local. Em produção, cadastre as três variáveis no Render. A chave
+privada nunca deve ir para o repositório, logs ou capturas de tela.
+
+Endpoints:
+
+- `GET /api/v1/push/vapid-public-key` — chave pública para o frontend
+- `POST /api/v1/push/subscriptions` — registra a inscrição do navegador
+- `DELETE /api/v1/push/subscriptions` — desativa a inscrição
+- `GET/PUT /api/v1/push/preferences` — categorias e horário da motivação diária
+- `POST /api/v1/push/test` — agenda um push real em 30 segundos
+
+Jobs automáticos (horário de Brasília):
+
+- 09:00 — resumo de contas não pagas que vencem hoje ou amanhã
+- a cada 5 minutos — dispara a motivação diária no horário escolhido por usuário
+- 04:15 — limpeza de logs de push com mais de 90 dias
+
+Web Push exige HTTPS em produção. No iPhone, a instalação como PWA na tela de
+início é pré-requisito para receber notificações.
+
 
 Se o banco for Supabase e o `DATABASE_URL` usar o pooler (porta 6543),
 configure `DIRECT_DATABASE_URL` com a conexão direta (porta 5432). O app usa o

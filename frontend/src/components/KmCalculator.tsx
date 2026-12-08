@@ -265,7 +265,7 @@ export function KmCalculator({ leisureId }: KmCalculatorProps) {
                   inputMode="decimal"
                   value={fuelPrice}
                   onChange={(e) => setFuelPrice(e.target.value)}
-                  placeholder="Ex: 6,19"
+                  placeholder="0,00"
                   autoComplete="off"
                   className={`mt-1 w-full rounded-lg border bg-white px-4 py-3 text-sm text-slate-900 placeholder-slate-400 transition-colors focus:outline-none focus:ring-1 dark:bg-slate-800 dark:text-white dark:placeholder-slate-500 ${
                     fuelPrice.length > 0 && !isFinite(parsedFuelPrice)

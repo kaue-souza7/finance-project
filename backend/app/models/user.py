@@ -104,6 +104,17 @@ class User(Base):
         foreign_keys="AdditionalOrganizationInvite.receiver_user_id",
         back_populates="receiver",
     )
+    push_subscriptions = relationship(
+        "PushSubscription",
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
+    push_preference = relationship(
+        "PushPreference",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        uselist=False,
+    )
 
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

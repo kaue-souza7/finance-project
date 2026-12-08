@@ -4,6 +4,8 @@ from datetime import datetime, timezone
 
 os.environ["RATE_LIMIT_ENABLED"] = "false"
 os.environ["RUN_MIGRATIONS_ON_STARTUP"] = "false"
+os.environ["VAPID_PUBLIC_KEY"] = ""
+os.environ["VAPID_PRIVATE_KEY"] = ""
 
 import pytest
 from fastapi import FastAPI

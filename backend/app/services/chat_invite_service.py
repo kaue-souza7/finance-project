@@ -11,6 +11,7 @@ from app.repositories.chat_participant_repository import (
 from app.repositories.chat_repository import ChatRepository
 from app.repositories.user_repository import UserRepository
 from app.schemas.chat_invite import InviteResponse
+from app.services.push_service import notify_invite
 
 logger = logging.getLogger(__name__)
 
@@ -89,6 +90,16 @@ class ChatInviteService:
         invite = self.invite_repo.create(self.db, sid, receiver.id)
         self.db.commit()
         self.db.refresh(invite)
+        sender = self.user_repo.get_by_id(self.db, sid)
+        sender_name = sender.name if sender else "Alguém"
+        notify_invite(
+            receiver.id,
+            "chat",
+            "Novo convite de chat",
+            f"{sender_name} quer conversar com você no Finance.",
+            "/chat",
+            db=self.db,
+        )
         return self._invite_to_response(invite)
 
     def accept_invite(

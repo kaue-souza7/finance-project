@@ -30,6 +30,7 @@ from app.schemas.shopping_list import (
     UserBrief,
     UserSearchResponse,
 )
+from app.services.push_service import notify_invite
 
 
 class ShoppingListService:
@@ -300,9 +301,10 @@ class ShoppingListService:
         lid = uuid.UUID(list_id)
         oid = uuid.UUID(owner_id)
 
-        self._assert_owner(list_id, owner_id)
+        shopping_list = self._assert_owner(list_id, owner_id)
 
         receiver = self.user_repo.get_by_email(self.db, email)
+
         if not receiver:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
@@ -338,6 +340,16 @@ class ShoppingListService:
         )
         self.db.commit()
         self.db.refresh(invite)
+        owner = self.user_repo.get_by_id(self.db, oid)
+        owner_name = owner.name if owner else "Alguém"
+        notify_invite(
+            receiver.id,
+            "shopping_list",
+            "Convite para checklist",
+            f"{owner_name} compartilhou a lista '{shopping_list.title}' com você.",
+            f"/checklist/{list_id}",
+            db=self.db,
+        )
         return self._invite_to_response(invite)
 
     def accept_invite(

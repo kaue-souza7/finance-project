@@ -32,6 +32,7 @@ from app.services.additional_organization_access_service import (
 from app.services.email_service import (
     send_additional_organization_invite_email,
 )
+from app.services.push_service import notify_invite
 
 logger = logging.getLogger(__name__)
 
@@ -223,6 +224,18 @@ class AdditionalOrganizationSharingService:
             self.db.rollback()
             raise
 
+        notify_invite(
+            receiver_user_id,
+            "additional_organization",
+            "Convite para organização adicional",
+            (
+                f"{organization.user.name} convidou você para "
+                f"'{organization.title}'."
+            ),
+            "/organizacao-adicional",
+            db=self.db,
+        )
+
         return InviteSendResult(
             response=self._invite_response(invite),
             raw_token=raw_token,
@@ -300,6 +313,18 @@ class AdditionalOrganizationSharingService:
         )
         self.db.commit()
         self.db.refresh(invite)
+
+        notify_invite(
+            invite.receiver_user_id,
+            "additional_organization",
+            "Convite para organização adicional",
+            (
+                f"{owner.name} reenviou o convite para "
+                f"'{organization.title}'."
+            ),
+            "/organizacao-adicional",
+            db=self.db,
+        )
 
         return InviteSendResult(
             response=self._invite_response(invite),

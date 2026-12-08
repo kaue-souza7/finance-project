@@ -9,6 +9,9 @@ export default defineConfig({
     VitePWA({
       registerType: "prompt",
       injectRegister: "auto",
+      strategies: "injectManifest",
+      srcDir: "src",
+      filename: "sw.ts",
       manifest: {
         name: "Finance Project",
         short_name: "Finance",

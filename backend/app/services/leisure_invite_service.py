@@ -13,6 +13,7 @@ from app.schemas.leisure_invite import (
     InviteResponse,
     LeisureParticipantResponse,
 )
+from app.services.push_service import notify_invite
 
 
 class LeisureInviteService:
@@ -107,6 +108,16 @@ class LeisureInviteService:
         invite = self.invite_repo.create(self.db, lid, sid, receiver.id)
         self.db.commit()
         self.db.refresh(invite)
+        sender = self.user_repo.get_by_id(self.db, sid)
+        sender_name = sender.name if sender else "Alguém"
+        notify_invite(
+            receiver.id,
+            "leisure",
+            "Convite de lazer",
+            f"{sender_name} convidou você para '{event.title}'.",
+            f"/leisure/{leisure_id}",
+            db=self.db,
+        )
         return self._invite_to_response(invite)
 
     def accept_invite(

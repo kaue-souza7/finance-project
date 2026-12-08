@@ -5,6 +5,10 @@ logger = logging.getLogger(__name__)
 _scheduler = None
 
 
+def get_scheduler():
+    return _scheduler
+
+
 def init_scheduler():
     global _scheduler
 
@@ -17,6 +21,14 @@ def init_scheduler():
             "APScheduler não disponível — cleanup de mensagens desativado"
         )
         return
+
+    try:
+        from app.services import push_service
+    except ImportError:
+        push_service = None
+        logger.warning(
+            "Web Push indisponível — jobs de push desativados"
+        )
 
     def cleanup_expired_messages():
         db = SessionLocal()
@@ -99,9 +111,48 @@ def init_scheduler():
         replace_existing=True,
     )
 
+    if push_service is not None:
+        _scheduler.add_job(
+            push_service.send_due_reminders,
+            trigger="cron",
+            timezone="America/Sao_Paulo",
+            hour=9,
+            minute=0,
+            id="push_due_reminders_daily",
+            replace_existing=True,
+            max_instances=1,
+            coalesce=True,
+            misfire_grace_time=300,
+        )
+
+        _scheduler.add_job(
+            push_service.dispatch_daily_motivation,
+            trigger="cron",
+            minute="*/5",
+            id="push_daily_motivation_dispatch",
+            replace_existing=True,
+            max_instances=1,
+            coalesce=True,
+            misfire_grace_time=120,
+        )
+
+        _scheduler.add_job(
+            push_service.cleanup_push_logs,
+            trigger="cron",
+            hour=4,
+            minute=15,
+            id="push_log_cleanup_daily",
+            replace_existing=True,
+            max_instances=1,
+            coalesce=True,
+            misfire_grace_time=300,
+        )
+
     _scheduler.start()
 
-    logger.info("Scheduler de limpeza iniciado (diário às 03:00 UTC)")
+    logger.info(
+        "Scheduler iniciado: limpezas, push diário e lembretes de vencimento"
+    )
 
 
 def shutdown_scheduler():

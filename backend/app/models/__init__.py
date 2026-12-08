@@ -28,6 +28,9 @@ from app.models.additional_organization_member import (
 from app.models.additional_organization_invite import (
     AdditionalOrganizationInvite,
 )
+from app.models.push_subscription import PushSubscription
+from app.models.push_preference import PushPreference
+from app.models.push_notification_log import PushNotificationLog
 
 __all__ = [
     "User",
@@ -55,4 +58,7 @@ __all__ = [
     "AdditionalOrganizationItem",
     "AdditionalOrganizationMember",
     "AdditionalOrganizationInvite",
+    "PushSubscription",
+    "PushPreference",
+    "PushNotificationLog",
 ]

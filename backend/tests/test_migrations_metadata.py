@@ -22,15 +22,18 @@ def test_all_auth_tables_are_registered_in_metadata():
     assert "additional_organization_items" in table_names
     assert "additional_organization_members" in table_names
     assert "additional_organization_invites" in table_names
+    assert "push_subscriptions" in table_names
+    assert "push_preferences" in table_names
+    assert "push_notification_logs" in table_names
 
 
 def test_alembic_head_contains_the_auth_migration():
     config = Config("alembic.ini")
     script = ScriptDirectory.from_config(config)
-    assert script.get_current_head() == "0018"
-    revision = script.get_revision("0018")
+    assert script.get_current_head() == "0019"
+    revision = script.get_revision("0019")
     assert revision is not None
-    assert revision.down_revision == "0017"
+    assert revision.down_revision == "0018"
 
 
 def test_database_url_normalization_for_alembic():
