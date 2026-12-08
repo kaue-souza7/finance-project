@@ -121,6 +121,12 @@ describe("Dashboard", () => {
     expect(screen.getAllByText("Transações").length).toBeGreaterThan(0);
     expect(await screen.findByText("Aluguel")).toBeInTheDocument();
     expect(screen.getAllByText("A pagar").length).toBeGreaterThan(0);
+    expect(
+      screen.getByRole("link", { name: /Ver por categoria/ }),
+    ).toHaveAttribute(
+      "href",
+      `/gastos-por-categoria?month=${month}&year=${year}`,
+    );
   });
 
   it("permite marcar uma conta como paga direto no dashboard", async () => {

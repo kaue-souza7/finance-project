@@ -3,7 +3,12 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_db
 from app.schemas.auth import UserResponse
-from app.schemas.expense import ExpenseCreate, ExpenseResponse, ExpenseUpdate
+from app.schemas.expense import (
+    ExpenseCategoryReportResponse,
+    ExpenseCreate,
+    ExpenseResponse,
+    ExpenseUpdate,
+)
 from app.services.expense_service import ExpenseService
 
 router = APIRouter(prefix="/expenses", tags=["expenses"])
@@ -17,6 +22,17 @@ def list_expenses(
 ):
     service = ExpenseService(db)
     return service.list_by_planning(planning_id, str(current_user.id))
+
+
+@router.get("/report", response_model=ExpenseCategoryReportResponse)
+def get_expense_category_report(
+    year: int = Query(..., ge=2020, le=2100),
+    month: int | None = Query(None, ge=1, le=12),
+    current_user: UserResponse = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    service = ExpenseService(db)
+    return service.get_category_report(str(current_user.id), year, month)
 
 
 @router.post("/", response_model=ExpenseResponse, status_code=201)

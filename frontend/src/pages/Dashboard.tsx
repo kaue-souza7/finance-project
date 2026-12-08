@@ -120,6 +120,7 @@ export function Dashboard() {
   const monthName = MONTHS[month - 1];
   const monthLabel = `${monthName} de ${year}`;
   const transactionsHref = `/transactions?month=${month}&year=${year}`;
+  const categoryReportHref = `/gastos-por-categoria?month=${month}&year=${year}`;
 
   const { user } = useAuth();
   const { toast: showToast } = useToast();
@@ -294,6 +295,7 @@ export function Dashboard() {
                 categories={categories}
                 totalSpent={budget.totalSpent}
                 transactionsHref={transactionsHref}
+                reportHref={categoryReportHref}
               />
             </div>
           ) : (

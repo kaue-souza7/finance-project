@@ -12,6 +12,7 @@ const Plannings = lazy(() => import("@/pages/Plannings").then((m) => ({ default:
 const Profile = lazy(() => import("@/pages/Profile").then((m) => ({ default: m.Profile })));
 const Settings = lazy(() => import("@/pages/Settings").then((m) => ({ default: m.Settings })));
 const Transactions = lazy(() => import("@/pages/Transactions").then((m) => ({ default: m.Transactions })));
+const ExpensesByCategory = lazy(() => import("@/pages/ExpensesByCategory").then((m) => ({ default: m.ExpensesByCategory })));
 const Modules = lazy(() => import("@/pages/Modules").then((m) => ({ default: m.Modules })));
 const GoalsSimulator = lazy(() => import("@/pages/GoalsSimulator").then((m) => ({ default: m.GoalsSimulator })));
 const GoalSimulatorHome = lazy(() => import("@/pages/simulador/GoalSimulatorHome").then((m) => ({ default: m.GoalSimulatorHome })));
@@ -43,6 +44,7 @@ export const routes: RouteObject[] = [
       { path: "plannings", element: <Plannings /> },
       { path: "investments", element: <Investments /> },
       { path: "transactions", element: <Transactions /> },
+      { path: "gastos-por-categoria", element: <ExpensesByCategory /> },
       { path: "categories", element: <Categories /> },
       { path: "profile", element: <Profile /> },
       { path: "settings", element: <Settings /> },

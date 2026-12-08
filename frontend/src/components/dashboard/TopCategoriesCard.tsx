@@ -8,6 +8,7 @@ interface TopCategoriesCardProps {
   categories: CategorySummary[];
   totalSpent: number;
   transactionsHref: string;
+  reportHref: string;
 }
 
 function formatPercentage(value: number): string {
@@ -19,6 +20,7 @@ export function TopCategoriesCard({
   categories,
   totalSpent,
   transactionsHref,
+  reportHref,
 }: TopCategoriesCardProps) {
   return (
     <Card className="flex h-full flex-col">
@@ -81,13 +83,22 @@ export function TopCategoriesCard({
         </ul>
       )}
 
-      <Link
-        to={transactionsHref}
-        className="mt-auto flex min-h-[44px] items-center justify-between border-t border-slate-100 pt-2 text-[11px] font-semibold text-indigo-600 hover:text-indigo-700 dark:border-slate-700/60 dark:text-indigo-400 dark:hover:text-indigo-300"
-      >
-        Ver transações
-        <ChevronRight size={14} />
-      </Link>
+      <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 pt-1 dark:border-slate-700/60">
+        <Link
+          to={transactionsHref}
+          className="flex min-h-[44px] items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+        >
+          Transações
+          <ChevronRight size={14} />
+        </Link>
+        <Link
+          to={reportHref}
+          className="flex min-h-[44px] items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300"
+        >
+          Ver por categoria
+          <ChevronRight size={14} />
+        </Link>
+      </div>
     </Card>
   );
 }

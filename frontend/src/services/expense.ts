@@ -1,9 +1,19 @@
 import { api } from "./api";
-import type { ExpenseCreate, ExpenseResponse, ExpenseUpdate } from "@/types/finance";
+import type {
+  ExpenseCategoryReport,
+  ExpenseCreate,
+  ExpenseResponse,
+  ExpenseUpdate,
+} from "@/types/finance";
 
 export const expenseApi = {
   list: (planningId: string) =>
     api.get<ExpenseResponse[]>(`/expenses/?planning_id=${planningId}`),
+
+  report: (year: number, month?: number) =>
+    api.get<ExpenseCategoryReport>(
+      `/expenses/report?year=${year}${month ? `&month=${month}` : ""}`,
+    ),
 
   create: (data: ExpenseCreate) => api.post<ExpenseResponse>("/expenses/", data),
 

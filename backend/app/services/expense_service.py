@@ -1,5 +1,6 @@
 import calendar
 import uuid
+from decimal import Decimal
 
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
@@ -7,7 +8,14 @@ from sqlalchemy.orm import Session
 from app.models.expense import Expense
 from app.repositories.expense_repository import ExpenseRepository
 from app.repositories.planning_repository import PlanningRepository
-from app.schemas.expense import ExpenseCreate, ExpenseResponse, ExpenseUpdate
+from app.schemas.expense import (
+    CategoryReportItem,
+    ExpenseCategoryReportResponse,
+    ExpenseCreate,
+    ExpenseResponse,
+    ExpenseUpdate,
+    MonthlyReportTotal,
+)
 
 
 class ExpenseService:
@@ -41,6 +49,67 @@ class ExpenseService:
         pid = self._assert_planning_owner(planning_id, user_id)
         expenses = self.repo.list_by_planning(self.db, pid)
         return [self._to_response(e) for e in expenses]
+
+    def get_category_report(
+        self, user_id: str, year: int, month: int | None = None
+    ) -> ExpenseCategoryReportResponse:
+        expenses = self.repo.list_by_user_period(
+            self.db, uuid.UUID(user_id), year, month
+        )
+        total = sum((e.amount for e in expenses), Decimal("0.00"))
+
+        grouped: dict[str, dict] = {}
+        for expense in expenses:
+            category = getattr(expense, "category_rel", None)
+            name = category.name if category else expense.category
+            key = str(expense.category_id) if expense.category_id else name
+
+            entry = grouped.get(key)
+            if entry is None:
+                entry = {
+                    "category_id": expense.category_id,
+                    "name": name,
+                    "color": category.color if category else None,
+                    "icon": category.icon if category else None,
+                    "total": Decimal("0.00"),
+                    "count": 0,
+                }
+                grouped[key] = entry
+
+            entry["total"] += expense.amount
+            entry["count"] += 1
+
+        categories = [
+            CategoryReportItem(
+                **entry,
+                percentage=(
+                    float((entry["total"] / total * 100).quantize(Decimal("0.01")))
+                    if total > 0
+                    else 0.0
+                ),
+            )
+            for entry in grouped.values()
+        ]
+        categories.sort(key=lambda item: (-item.total, item.name))
+
+        monthly_totals: list[MonthlyReportTotal] = []
+        if month is None:
+            by_month = [Decimal("0.00") for _ in range(12)]
+            for expense in expenses:
+                by_month[expense.planning.month - 1] += expense.amount
+            monthly_totals = [
+                MonthlyReportTotal(month=index + 1, total=value)
+                for index, value in enumerate(by_month)
+            ]
+
+        return ExpenseCategoryReportResponse(
+            year=year,
+            month=month,
+            total=total,
+            expense_count=len(expenses),
+            categories=categories,
+            monthly_totals=monthly_totals,
+        )
 
     def create(self, data: ExpenseCreate, user_id: str) -> ExpenseResponse:
         self._assert_planning_owner(data.planning_id, user_id)

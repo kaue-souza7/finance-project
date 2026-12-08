@@ -1,8 +1,9 @@
 import uuid
 
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.models.expense import Expense
+from app.models.planning import Planning
 from app.schemas.expense import ExpenseCreate, ExpenseUpdate
 
 
@@ -15,6 +16,23 @@ class ExpenseRepository:
             .order_by(Expense.due_date.asc())
             .all()
         )
+
+    @staticmethod
+    def list_by_user_period(
+        db: Session,
+        user_id: uuid.UUID,
+        year: int,
+        month: int | None = None,
+    ) -> list[Expense]:
+        query = (
+            db.query(Expense)
+            .join(Planning, Expense.planning_id == Planning.id)
+            .options(joinedload(Expense.planning))
+            .filter(Planning.user_id == user_id, Planning.year == year)
+        )
+        if month is not None:
+            query = query.filter(Planning.month == month)
+        return query.order_by(Expense.due_date.asc()).all()
 
     @staticmethod
     def get_by_id(db: Session, expense_id: uuid.UUID) -> Expense | None:

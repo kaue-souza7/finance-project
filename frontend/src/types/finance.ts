@@ -128,6 +128,30 @@ export interface ExpenseUpdate {
   paid?: boolean;
 }
 
+export interface CategoryReportItem {
+  category_id: string | null;
+  name: string;
+  color: string | null;
+  icon: string | null;
+  total: string;
+  percentage: number;
+  count: number;
+}
+
+export interface MonthlyReportTotal {
+  month: number;
+  total: string;
+}
+
+export interface ExpenseCategoryReport {
+  year: number;
+  month: number | null;
+  total: string;
+  expense_count: number;
+  categories: CategoryReportItem[];
+  monthly_totals: MonthlyReportTotal[];
+}
+
 export interface LeisureResponse {
   id: string;
   owner_id: string;

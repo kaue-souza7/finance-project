@@ -45,3 +45,27 @@ class ExpenseResponse(BaseModel):
     updated_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+class CategoryReportItem(BaseModel):
+    category_id: uuid.UUID | None = None
+    name: str
+    color: str | None = None
+    icon: str | None = None
+    total: Decimal
+    percentage: float
+    count: int
+
+
+class MonthlyReportTotal(BaseModel):
+    month: int
+    total: Decimal
+
+
+class ExpenseCategoryReportResponse(BaseModel):
+    year: int
+    month: int | None = None
+    total: Decimal
+    expense_count: int
+    categories: list[CategoryReportItem]
+    monthly_totals: list[MonthlyReportTotal]
