@@ -13,6 +13,12 @@ clientsClaim();
 cleanupOutdatedCaches();
 precacheAndRoute(self.__WB_MANIFEST);
 
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    void self.skipWaiting();
+  }
+});
+
 // API nunca deve ser cacheada.
 registerRoute(({ url }) => url.pathname.startsWith("/api/"), new NetworkOnly());
 

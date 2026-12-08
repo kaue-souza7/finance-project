@@ -10,6 +10,7 @@ import {
   Loader2,
   Mail,
   Moon,
+  RefreshCw,
   Send,
   ShieldAlert,
   Smartphone,
@@ -38,6 +39,43 @@ import type { PushPreferences } from "@/types/push";
 
 export function Settings() {
   const { theme, setTheme, density, setDensity } = usePreferences();
+  const [updatingApp, setUpdatingApp] = useState(false);
+
+  const handleForceUpdate = async () => {
+    setUpdatingApp(true);
+    try {
+      if ("serviceWorker" in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(
+          regs.map(async (reg) => {
+            try {
+              await reg.update();
+            } catch {
+              // ignore
+            }
+            try {
+              reg.waiting?.postMessage({ type: "SKIP_WAITING" });
+            } catch {
+              // ignore
+            }
+            try {
+              await reg.unregister();
+            } catch {
+              // ignore
+            }
+          }),
+        );
+      }
+      if ("caches" in window) {
+        const names = await caches.keys();
+        await Promise.all(names.map((name) => caches.delete(name)));
+      }
+    } catch {
+      // reload anyway
+    } finally {
+      window.location.reload();
+    }
+  };
 
   return (
     <section className="mx-auto max-w-2xl">
@@ -87,6 +125,21 @@ export function Settings() {
               onClick={() => setDensity("compact")}
             />
           </div>
+        </CardSection>
+
+        <CardSection title="Aplicativo">
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            Se o app parecer desatualizado, force uma atualização para carregar a versão mais recente.
+          </p>
+          <button
+            type="button"
+            onClick={handleForceUpdate}
+            disabled={updatingApp}
+            className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          >
+            {updatingApp ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} />}
+            {updatingApp ? "Atualizando..." : "Atualizar aplicativo"}
+          </button>
         </CardSection>
 
         <NotificationsSection />
