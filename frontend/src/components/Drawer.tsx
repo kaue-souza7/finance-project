@@ -1,29 +1,30 @@
 import { useCallback, useEffect } from "react";
 import { NavLink } from "react-router-dom";
-import {
-  CalendarCheck,
-  ChartNoAxesColumn,
-  LayoutDashboard,
-  LayoutGrid,
-  PiggyBank,
-  Settings,
-  Tags,
-  Wallet,
-  X,
-} from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Avatar } from "@/components/Avatar";
+import {
+  ArrowsLeftRightIcon,
+  BuildingIcon,
+  CalendarCheckIcon,
+  ChartLineUpIcon,
+  GearIcon,
+  HouseIcon,
+  SquareGridIcon,
+  TagIcon,
+  TargetIcon,
+  XMarkIcon,
+} from "@/components/icons/SidebarIcons";
 
 const mainLinks = [
-  { to: "/", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/plannings", label: "Planejamentos", icon: CalendarCheck },
-  { to: "/investments", label: "Investimentos", icon: PiggyBank },
-  { to: "/transactions", label: "Transações", icon: Wallet },
-  { to: "/categories", label: "Categorias", icon: Tags },
+  { to: "/", label: "Dashboard", icon: HouseIcon },
+  { to: "/plannings", label: "Planejamentos", icon: CalendarCheckIcon },
+  { to: "/investments", label: "Investimentos", icon: ChartLineUpIcon },
+  { to: "/transactions", label: "Transações", icon: ArrowsLeftRightIcon },
+  { to: "/categories", label: "Categorias", icon: TagIcon },
 ];
 
 const secondaryLinks = [
-  { to: "/modules", label: "Outros módulos", icon: LayoutGrid },
+  { to: "/modules", label: "Outros módulos", icon: SquareGridIcon },
 ];
 
 interface DrawerProps {
@@ -62,7 +63,7 @@ export function Drawer({ open, onClose }: DrawerProps) {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r border-slate-200 bg-sidebar shadow-xl transition-transform duration-300 ease-out safe-area-inset-top safe-area-inset-bottom dark:border-slate-700 dark:bg-sidebar-dark lg:static lg:shadow-none lg:translate-x-0 ${
+        className={`glass-bar fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r transition-transform duration-300 ease-out safe-area-inset-top safe-area-inset-bottom lg:static lg:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -75,7 +76,7 @@ export function Drawer({ open, onClose }: DrawerProps) {
             className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 lg:hidden dark:hover:bg-slate-700"
             aria-label="Fechar menu"
           >
-            <X size={20} />
+            <XMarkIcon size={20} />
           </button>
         </div>
 
@@ -89,7 +90,7 @@ export function Drawer({ open, onClose }: DrawerProps) {
                     className={({ isActive }) =>
                     `flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors ${
                       isActive
-                        ? "bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white"
+                        ? "bg-indigo-600 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_8px_20px_-12px_rgba(79,70,229,0.65)] dark:bg-indigo-500 dark:text-white"
                         : "text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
                     }`
                   }
@@ -111,12 +112,12 @@ export function Drawer({ open, onClose }: DrawerProps) {
                 className={({ isActive }) =>
                   `flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors ${
                     isActive
-                      ? "bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white"
+                      ? "bg-indigo-600 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_8px_20px_-12px_rgba(79,70,229,0.65)] dark:bg-indigo-500 dark:text-white"
                       : "text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
                   }`
                 }
               >
-                <ChartNoAxesColumn size={20} />
+                <TargetIcon size={20} />
                 Simulador de Metas
               </NavLink>
             </li>
@@ -127,12 +128,12 @@ export function Drawer({ open, onClose }: DrawerProps) {
                 className={({ isActive }) =>
                   `flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors ${
                     isActive
-                      ? "bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white"
+                      ? "bg-indigo-600 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_8px_20px_-12px_rgba(79,70,229,0.65)] dark:bg-indigo-500 dark:text-white"
                       : "text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
                   }`
                 }
               >
-                <Wallet size={20} />
+                <BuildingIcon size={20} />
                 Organização Adicional
               </NavLink>
             </li>
@@ -144,7 +145,7 @@ export function Drawer({ open, onClose }: DrawerProps) {
                   className={({ isActive }) =>
                     `flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors ${
                       isActive
-                        ? "bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white"
+                        ? "bg-indigo-600 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_8px_20px_-12px_rgba(79,70,229,0.65)] dark:bg-indigo-500 dark:text-white"
                         : "text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
                     }`
                   }
@@ -193,7 +194,7 @@ export function Drawer({ open, onClose }: DrawerProps) {
               }`
             }
           >
-            <Settings size={20} />
+            <GearIcon size={20} />
             Configurações
           </NavLink>
         </div>

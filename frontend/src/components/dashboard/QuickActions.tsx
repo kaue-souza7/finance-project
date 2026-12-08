@@ -7,6 +7,9 @@ interface QuickActionsProps {
   transactionsHref: string;
 }
 
+const actionCardClass =
+  "group flex min-h-[92px] min-w-0 flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_1px_2px_rgba(15,23,42,0.04),0_18px_40px_-30px_rgba(15,23,42,0.3)] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-slate-50/60 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_2px_4px_rgba(15,23,42,0.05),0_24px_48px_-28px_rgba(15,23,42,0.35)] active:translate-y-0 active:scale-[0.99] dark:border-slate-700/60 dark:bg-slate-800/50 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_18px_40px_-30px_rgba(0,0,0,0.8)] dark:hover:bg-slate-800/70";
+
 export function QuickActions({
   planningSubtitle,
   transactionsSubtitle,
@@ -16,7 +19,7 @@ export function QuickActions({
     <div className="grid grid-cols-2 gap-3">
       <Link
         to="/plannings"
-        className="group flex min-h-[92px] min-w-0 flex-col justify-between rounded-xl border border-slate-200 bg-white p-3 shadow-brand-sm transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50 dark:hover:bg-slate-800"
+        className={actionCardClass}
       >
         <div className="flex items-center justify-between">
           <span className="rounded-lg bg-indigo-100 p-1.5 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300">
@@ -39,7 +42,7 @@ export function QuickActions({
 
       <Link
         to={transactionsHref}
-        className="group flex min-h-[92px] min-w-0 flex-col justify-between rounded-xl border border-slate-200 bg-white p-3 shadow-brand-sm transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50 dark:hover:bg-slate-800"
+        className={actionCardClass}
       >
         <div className="flex items-center justify-between">
           <span className="rounded-lg bg-violet-100 p-1.5 text-violet-600 dark:bg-violet-900/40 dark:text-violet-300">

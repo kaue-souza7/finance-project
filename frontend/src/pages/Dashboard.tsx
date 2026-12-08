@@ -194,10 +194,10 @@ export function Dashboard() {
     <section className="mx-auto max-w-3xl">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="truncate text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="truncate text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
             {firstName ? `Olá, ${firstName}` : "Olá"}
           </h1>
-          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-[13px] font-medium text-slate-500 dark:text-slate-400">
             {monthLabel}
           </p>
         </div>

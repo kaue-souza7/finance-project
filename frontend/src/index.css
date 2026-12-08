@@ -30,10 +30,38 @@
     --sab: env(safe-area-inset-bottom, 0px);
     --sal: env(safe-area-inset-left, 0px);
     --sar: env(safe-area-inset-right, 0px);
+
+    /* Liquid Glass: functional layer only. */
+    --glass-fill: rgba(255, 255, 255, 0.66);
+    --glass-fill-strong: rgba(255, 255, 255, 0.76);
+    --glass-border: rgba(148, 163, 184, 0.24);
+    --glass-edge: rgba(255, 255, 255, 0.8);
+    --glass-shadow:
+      0 1px 0 rgba(15, 23, 42, 0.03),
+      0 16px 48px -20px rgba(15, 23, 42, 0.28);
+    --control-fill: rgba(255, 255, 255, 0.5);
+    --control-fill-hover: rgba(255, 255, 255, 0.64);
+    --control-edge: rgba(255, 255, 255, 0.84);
+    --control-highlight: rgba(255, 255, 255, 0.55);
+    --control-shadow: 0 10px 24px -16px rgba(15, 23, 42, 0.42);
+
     color-scheme: light;
   }
 
   :root.dark {
+    --glass-fill: rgba(15, 23, 42, 0.64);
+    --glass-fill-strong: rgba(15, 23, 42, 0.78);
+    --glass-border: rgba(148, 163, 184, 0.14);
+    --glass-edge: rgba(255, 255, 255, 0.1);
+    --glass-shadow:
+      0 1px 0 rgba(0, 0, 0, 0.25),
+      0 16px 48px -20px rgba(0, 0, 0, 0.65);
+    --control-fill: rgba(30, 41, 59, 0.52);
+    --control-fill-hover: rgba(51, 65, 85, 0.64);
+    --control-edge: rgba(255, 255, 255, 0.18);
+    --control-highlight: rgba(255, 255, 255, 0.16);
+    --control-shadow: 0 10px 24px -16px rgba(0, 0, 0, 0.8);
+
     color-scheme: dark;
   }
 
@@ -46,9 +74,17 @@
 
   html {
     @apply antialiased;
+    font-family:
+      -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+      "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
     -webkit-tap-highlight-color: transparent;
     scroll-behavior: smooth;
     overflow-x: hidden;
+    accent-color: #4f46e5;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
   }
 
   html.no-scroll {
@@ -63,10 +99,77 @@
     overflow-x: hidden;
     overscroll-behavior: none;
     -webkit-overflow-scrolling: touch;
+    line-height: 1.5;
+  }
+
+  /* Ambient content layer: only the existing indigo/violet palette. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        48rem 32rem at 8% -8%,
+        rgba(99, 102, 241, 0.09),
+        transparent 62%
+      ),
+      radial-gradient(
+        42rem 30rem at 100% 0%,
+        rgba(139, 92, 246, 0.07),
+        transparent 58%
+      ),
+      radial-gradient(
+        52rem 34rem at 50% 112%,
+        rgba(129, 140, 248, 0.06),
+        transparent 60%
+      );
+  }
+
+  #root {
+    position: relative;
+    z-index: 1;
+    min-height: 100%;
   }
 
   :root.dark body {
     @apply bg-surface-dark text-slate-100;
+    scrollbar-color: rgba(100, 116, 139, 0.45) transparent;
+  }
+
+  :root.dark body::before {
+    background:
+      radial-gradient(
+        48rem 32rem at 8% -8%,
+        rgba(99, 102, 241, 0.18),
+        transparent 62%
+      ),
+      radial-gradient(
+        42rem 30rem at 100% 0%,
+        rgba(139, 92, 246, 0.14),
+        transparent 58%
+      ),
+      radial-gradient(
+        52rem 34rem at 50% 112%,
+        rgba(79, 70, 229, 0.12),
+        transparent 60%
+      );
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.022em;
+  }
+
+  ::selection {
+    background: rgba(99, 102, 241, 0.22);
+  }
+
+  :where(button, a, [role="button"], [role="tab"], [role="menuitem"]):focus-visible {
+    outline: 2px solid rgba(99, 102, 241, 0.65);
+    outline-offset: 2px;
   }
 
   * {
@@ -78,6 +181,36 @@
   textarea,
   button {
     font-size: 16px;
+  }
+
+  input,
+  select,
+  textarea {
+    caret-color: #4f46e5;
+  }
+
+  @media (pointer: fine) {
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background-color: rgba(148, 163, 184, 0.4);
+      border: 3px solid transparent;
+      border-radius: 999px;
+      background-clip: content-box;
+    }
+
+    :root.dark ::-webkit-scrollbar-thumb {
+      background-color: rgba(100, 116, 139, 0.4);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 
   @keyframes skeleton {
@@ -119,6 +252,244 @@
 
   .touch-feedback:active {
     opacity: 0.75;
+  }
+
+  /* Liquid Glass — web adaptation of Expo's GlassView.
+     The material lives only on the functional layer: bars and buttons. */
+  .glass-bar {
+    background-color: var(--glass-fill);
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.3) 0%,
+      rgba(255, 255, 255, 0.07) 38%,
+      rgba(255, 255, 255, 0.01) 64%,
+      rgba(255, 255, 255, 0.1) 100%
+    );
+    border-color: var(--glass-border);
+    -webkit-backdrop-filter: blur(30px) saturate(160%);
+    backdrop-filter: blur(30px) saturate(160%);
+    box-shadow:
+      inset 0 1px 0 var(--glass-edge),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.16),
+      var(--glass-shadow);
+  }
+
+  /* Larger surfaces are more opaque so richer content stays legible. */
+  aside.glass-bar {
+    background-color: var(--glass-fill-strong);
+  }
+
+  :root.dark .glass-bar {
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0.02) 42%,
+      rgba(255, 255, 255, 0.04) 100%
+    );
+    box-shadow:
+      inset 0 1px 0 var(--glass-edge),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.28),
+      var(--glass-shadow);
+  }
+
+  /* Scroll edge effect: content fades into the bar instead of colliding. */
+  .glass-scroll-edge::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    height: 22px;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.5) 0%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+  }
+
+  :root.dark .glass-scroll-edge::after {
+    background: linear-gradient(
+      to bottom,
+      rgba(15, 23, 42, 0.55) 0%,
+      rgba(15, 23, 42, 0) 100%
+    );
+  }
+
+  :where(button[class*="rounded"], a[class*="rounded"][class*="bg-gradient-to-r"]) {
+    --glass-pointer-x: 28%;
+    --glass-pointer-y: -20%;
+
+    position: relative;
+    isolation: isolate;
+    background-color: var(--control-fill);
+    -webkit-backdrop-filter: blur(22px) saturate(155%);
+    backdrop-filter: blur(22px) saturate(155%);
+    transition:
+      background-color 180ms ease,
+      box-shadow 180ms ease,
+      transform 120ms ease;
+  }
+
+  :where(button[class*="rounded"], a[class*="rounded"][class*="bg-gradient-to-r"])::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        150px 110px at var(--glass-pointer-x) var(--glass-pointer-y),
+        var(--control-highlight) 0%,
+        transparent 68%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.16) 0%,
+        rgba(255, 255, 255, 0.03) 42%,
+        rgba(255, 255, 255, 0) 70%,
+        rgba(255, 255, 255, 0.06) 100%
+      );
+  }
+
+  :where(button[class*="rounded"], a[class*="rounded"][class*="bg-gradient-to-r"])::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow:
+      inset 0 1px 0 var(--control-edge),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.18),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+      var(--control-shadow);
+  }
+
+  /* Primary actions keep their chosen tint; the glass only adds light. */
+  :is(button, a)[class*="bg-gradient-to-r"] {
+    --control-highlight: rgba(255, 255, 255, 0.3);
+  }
+
+  /* Filled/tinted controls keep white labels legible: less specular light. */
+  :is(button, a)[class*="text-white"]:not([class*="bg-gradient-to-r"]) {
+    --control-highlight: rgba(255, 255, 255, 0.14);
+  }
+
+  /* Controls inside a glass bar use the clear variant: less fill, more light. */
+  .glass-bar :where(button[class*="rounded"], a[class*="rounded"][class*="bg-gradient-to-r"]) {
+    --control-fill: rgba(255, 255, 255, 0.18);
+    --control-fill-hover: rgba(255, 255, 255, 0.3);
+    --control-edge: rgba(255, 255, 255, 0.55);
+    --control-highlight: rgba(255, 255, 255, 0.4);
+    --control-shadow: 0 6px 16px -12px rgba(15, 23, 42, 0.4);
+  }
+
+  :root.dark
+    .glass-bar
+    :where(button[class*="rounded"], a[class*="rounded"][class*="bg-gradient-to-r"]) {
+    --control-fill: rgba(15, 23, 42, 0.2);
+    --control-fill-hover: rgba(30, 41, 59, 0.34);
+    --control-edge: rgba(255, 255, 255, 0.14);
+    --control-highlight: rgba(255, 255, 255, 0.18);
+    --control-shadow: 0 6px 16px -12px rgba(0, 0, 0, 0.7);
+  }
+
+  :root.dark :is(button, a)[class*="bg-gradient-to-r"] {
+    --control-highlight: rgba(255, 255, 255, 0.2);
+  }
+
+  :root.dark
+    :is(button, a)[class*="text-white"]:not([class*="bg-gradient-to-r"]) {
+    --control-highlight: rgba(255, 255, 255, 0.1);
+  }
+
+  @media (hover: hover) {
+    :where(button[class*="rounded"], a[class*="rounded"][class*="bg-gradient-to-r"]):hover {
+      background-color: var(--control-fill-hover);
+    }
+  }
+
+  :where(button[class*="rounded"], a[class*="rounded"][class*="bg-gradient-to-r"]):active:not(
+      :disabled
+    ) {
+    transform: scale(0.985);
+  }
+}
+
+/* Fallbacks: reduce transparency, increase contrast, or no backdrop-filter. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-bar {
+    background-color: #f8fafc;
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  :root.dark .glass-bar {
+    background-color: #0f172a;
+  }
+
+  .glass-scroll-edge::after {
+    display: none;
+  }
+
+  :where(button[class*="rounded"], a[class*="rounded"][class*="bg-gradient-to-r"]) {
+    background-color: rgba(248, 250, 252, 0.96);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  :root.dark :where(button[class*="rounded"], a[class*="rounded"][class*="bg-gradient-to-r"]) {
+    background-color: rgba(30, 41, 59, 0.96);
+  }
+
+  :where(button[class*="rounded"], a[class*="rounded"][class*="bg-gradient-to-r"])::before {
+    display: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .glass-bar {
+    background-color: rgba(255, 255, 255, 0.94);
+    border-color: rgba(100, 116, 139, 0.5);
+    -webkit-backdrop-filter: blur(20px) saturate(130%);
+    backdrop-filter: blur(20px) saturate(130%);
+  }
+
+  :root.dark .glass-bar {
+    background-color: rgba(15, 23, 42, 0.96);
+    border-color: rgba(203, 213, 225, 0.4);
+  }
+
+  :where(button[class*="rounded"], a[class*="rounded"][class*="bg-gradient-to-r"]) {
+    --control-fill: rgba(255, 255, 255, 0.92);
+    --control-edge: rgba(71, 85, 105, 0.45);
+  }
+
+  :root.dark :where(button[class*="rounded"], a[class*="rounded"][class*="bg-gradient-to-r"]) {
+    --control-fill: rgba(30, 41, 59, 0.94);
+    --control-edge: rgba(203, 213, 225, 0.35);
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-bar {
+    background-color: rgba(248, 250, 252, 0.98);
+  }
+
+  :root.dark .glass-bar {
+    background-color: rgba(15, 23, 42, 0.98);
+  }
+
+  :where(button[class*="rounded"], a[class*="rounded"][class*="bg-gradient-to-r"]) {
+    background-color: rgba(248, 250, 252, 0.94);
+  }
+
+  :root.dark :where(button[class*="rounded"], a[class*="rounded"][class*="bg-gradient-to-r"]) {
+    background-color: rgba(30, 41, 59, 0.94);
   }
 }
 

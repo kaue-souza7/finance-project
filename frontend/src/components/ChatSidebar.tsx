@@ -1,7 +1,7 @@
-import { MessageSquarePlus, MessageSquareText } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Avatar } from "@/components/Avatar";
 import { Skeleton } from "@/components/Skeleton";
+import { BubbleIcon, ComposeIcon } from "@/components/icons/SidebarIcons";
 import type { ChatResponse } from "@/types/finance";
 
 interface ChatSidebarProps {
@@ -22,8 +22,9 @@ export function ChatSidebar({ chats, activeId, loading, onNewChat }: ChatSidebar
           onClick={onNewChat}
           className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700"
           title="Novo chat"
+          aria-label="Novo chat"
         >
-          <MessageSquarePlus size={18} />
+          <ComposeIcon size={18} />
         </button>
       </div>
 
@@ -36,7 +37,7 @@ export function ChatSidebar({ chats, activeId, loading, onNewChat }: ChatSidebar
           </div>
         ) : chats.length === 0 ? (
           <div className="flex flex-col items-center gap-2 p-8 text-center">
-            <MessageSquareText size={32} className="text-slate-300 dark:text-slate-600" />
+            <BubbleIcon size={32} className="text-slate-300 dark:text-slate-600" />
             <p className="text-sm text-slate-500 dark:text-slate-400">
               Nenhum chat ainda
             </p>
