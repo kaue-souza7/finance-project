@@ -22,6 +22,8 @@ const CREDENTIAL_PATHS = new Set([
   "/auth/reset-password",
 ]);
 
+const NO_REFRESH_PATHS = new Set(["/auth/refresh", "/auth/logout"]);
+
 let refreshPromise: Promise<boolean> | null = null;
 
 export class ApiError extends Error {
@@ -142,7 +144,9 @@ async function request<T>(
     }
 
     const isAuthEndpoint = path.startsWith("/auth/");
-    if (!isAuthEndpoint && retryOnUnauthorized) {
+    // /auth/me também é uma rota autenticada: se o access token expirou,
+    // tenta renovar antes de encerrar a sessão do usuário.
+    if (!NO_REFRESH_PATHS.has(path) && retryOnUnauthorized) {
       const refreshed = await refreshAccessToken();
       if (refreshed) {
         return request<T>(method, path, body, false);

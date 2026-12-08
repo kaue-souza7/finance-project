@@ -42,6 +42,40 @@ describe("api refresh flow", () => {
     expect(getRefreshToken()).toBe("refresh-novo");
   });
 
+  it("renova a sessão ao receber 401 em /auth/me", async () => {
+    setTokens("access-antigo", "refresh-valido");
+
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(null, { status: 401 }))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            access_token: "access-novo",
+            refresh_token: "refresh-novo",
+            token_type: "bearer",
+            expires_in: 1800,
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ id: "user-1", email: "user@test.com" }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      );
+
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await api.get<{ id: string; email: string }>("/auth/me");
+
+    expect(result).toEqual({ id: "user-1", email: "user@test.com" });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(getAccessToken()).toBe("access-novo");
+    expect(getRefreshToken()).toBe("refresh-novo");
+  });
+
   it("preserva a mensagem real de credenciais inválidas no login", async () => {
     vi.stubGlobal(
       "fetch",
