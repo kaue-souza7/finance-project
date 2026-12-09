@@ -7,6 +7,7 @@ export interface PushSubscriptionPayload {
   endpoint: string;
   keys: PushSubscriptionKeys;
   userAgent?: string;
+  oldEndpoint?: string;
 }
 
 export interface PushPreferences {

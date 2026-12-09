@@ -108,6 +108,12 @@ def send_to_user(
             sent += 1
         except WebPushException as exc:
             status_code = exc.status_code
+            body = ""
+            if exc.response is not None:
+                try:
+                    body = exc.response.text[:300]
+                except Exception:
+                    body = ""
             if status_code in (404, 410):
                 PushSubscriptionRepository.deactivate(db, subscription)
                 deactivated += 1
@@ -116,12 +122,23 @@ def send_to_user(
                     user_id,
                     status_code,
                 )
+            elif status_code in (401, 403):
+                # Chave VAPID trocada ou inscrição incompatível: precisa recriar no cliente.
+                PushSubscriptionRepository.deactivate(db, subscription)
+                deactivated += 1
+                logger.warning(
+                    "Inscrição push desativada por rejeição de autenticação (user=%s, status=%s, body=%s)",
+                    user_id,
+                    status_code,
+                    body,
+                )
             else:
                 failed += 1
                 logger.warning(
-                    "Falha ao enviar push (user=%s, status=%s): %s",
+                    "Falha ao enviar push (user=%s, status=%s, body=%s): %s",
                     user_id,
                     status_code,
+                    body,
                     exc,
                 )
         except Exception:

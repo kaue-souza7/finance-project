@@ -117,17 +117,29 @@ export async function subscribeToPush(): Promise<PushSubscription> {
   }
   const publicKey = await fetchVapidPublicKey();
   const applicationServerKey = urlBase64ToUint8Array(publicKey) as unknown as BufferSource;
+
   const existing = await reg.pushManager.getSubscription();
+  let oldEndpoint: string | undefined;
   if (existing) {
-    // Keep existing subscription but ensure server knows about it.
-    await api.post("/push/subscriptions", subscriptionToPayload(existing));
-    return existing;
+    // Recria a inscrição para garantir que ela foi gerada com a chave VAPID atual.
+    // Reaproveitar uma inscrição antiga pode causar 403 BadJwtToken no envio.
+    oldEndpoint = existing.endpoint;
+    try {
+      await existing.unsubscribe();
+    } catch {
+      // segue para tentar criar uma nova inscrição
+    }
   }
+
   const sub = await reg.pushManager.subscribe({
     userVisibleOnly: true,
     applicationServerKey,
   });
-  await api.post("/push/subscriptions", subscriptionToPayload(sub));
+  const payload = subscriptionToPayload(sub);
+  if (oldEndpoint && oldEndpoint !== sub.endpoint) {
+    payload.oldEndpoint = oldEndpoint;
+  }
+  await api.post("/push/subscriptions", payload);
   return sub;
 }
 
