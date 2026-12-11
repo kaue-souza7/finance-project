@@ -9,10 +9,10 @@ class _BrokenSession:
         raise OperationalError("SELECT 1", {}, Exception("database down"))
 
 
-def test_health_returns_503_when_database_is_down(client: TestClient, app):
+def test_health_ready_returns_503_when_database_is_down(client: TestClient, app):
     app.dependency_overrides[get_db] = lambda: _BrokenSession()
     try:
-        response = client.get("/health")
+        response = client.get("/health/ready")
     finally:
         app.dependency_overrides.pop(get_db, None)
 
@@ -20,10 +20,16 @@ def test_health_returns_503_when_database_is_down(client: TestClient, app):
     assert response.json()["detail"] == "Banco de dados indisponível"
 
 
-def test_health_checks_database(client: TestClient):
-    response = client.get("/health")
+def test_health_ready_checks_database(client: TestClient):
+    response = client.get("/health/ready")
     assert response.status_code == 200
     assert response.json() == {"status": "ok", "database": "ok"}
+
+
+def test_health_is_lightweight(client: TestClient):
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
 
 
 def test_liveness_does_not_require_database(client: TestClient):

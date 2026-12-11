@@ -24,10 +24,9 @@ def _check_database(db: Session) -> dict[str, str]:
 
 
 @router.get("/health")
-def health_check(db: Session = Depends(get_db)):
-    """Readiness: usado pelo Render para decidir se a instância pode receber tráfego."""
-    return _check_database(db)
-
+def health_check():
+    """Liveness simples: usado por monitoramento/keep-alive frequente (sem tocar no banco)."""
+    return {"status": "ok"}
 
 @router.get("/health/ready")
 def readiness_check(db: Session = Depends(get_db)):

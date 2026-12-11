@@ -17,7 +17,7 @@ No Render, no serviço da API:
 - **Build Command:** `pip install -r requirements.txt`
 - **Start Command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
 - **Pre-Deploy Command:** `python -m scripts.migrate`
-- **Health Check Path:** `/health`
+- **Health Check Path:** `/health` (liveness leve; use `/health/ready` para readiness com banco)
 
 O `preDeployCommand` aplica as migrations antes de a nova versão receber
 tráfego. Se ele não estiver disponível no seu plano, o startup da aplicação
