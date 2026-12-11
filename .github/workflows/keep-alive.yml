@@ -1,0 +1,19 @@
+name: Keep Alive
+
+on:
+  schedule:
+    - cron: "*/14 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    name: Ping health endpoint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Render health
+        run: |
+          curl -fsS -o /dev/null -w "%{http_code}\n" \
+            https://finance-project-n7xm.onrender.com/health
