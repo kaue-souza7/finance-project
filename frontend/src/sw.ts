@@ -72,8 +72,8 @@ self.addEventListener("push", (event: PushEvent) => {
   const title = payload.title || "Finance";
   const options: NotificationOptions & { vibrate?: number[]; renotify?: boolean; actions?: Array<{ action: string; title: string; icon?: string }> } = {
     body: payload.body || "Você tem uma novidade no Finance.",
-    icon: payload.icon || "/pwa-icons/icon-192x192.svg",
-    badge: payload.badge || "/pwa-icons/icon-96x96.svg",
+    icon: payload.icon || "/pwa-icons/icon-192x192.png",
+    badge: payload.badge || "/pwa-icons/icon-96x96.png",
     tag: payload.tag || "finance-push",
     renotify: payload.renotify ?? false,
     requireInteraction: payload.requireInteraction ?? false,

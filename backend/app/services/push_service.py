@@ -50,7 +50,7 @@ def build_payload(
     url: str = "/",
     notification_type: str = "general",
     tag: str | None = None,
-    icon: str = "/pwa-icons/icon-192x192.svg",
+    icon: str = "/pwa-icons/icon-192x192.png",
 ) -> dict:
     return {
         "title": title,

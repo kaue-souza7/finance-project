@@ -26,40 +26,33 @@ export default defineConfig({
         categories: ["finance", "productivity"],
         icons: [
           {
-            src: "/pwa-icons/icon-72x72.svg",
-            sizes: "72x72",
-            type: "image/svg+xml",
-          },
-          {
-            src: "/pwa-icons/icon-96x96.svg",
-            sizes: "96x96",
-            type: "image/svg+xml",
-          },
-          {
-            src: "/pwa-icons/icon-128x128.svg",
-            sizes: "128x128",
-            type: "image/svg+xml",
-          },
-          {
-            src: "/pwa-icons/icon-192x192.svg",
-            sizes: "192x192",
-            type: "image/svg+xml",
-          },
-          {
-            src: "/pwa-icons/icon-384x384.svg",
-            sizes: "384x384",
-            type: "image/svg+xml",
-          },
-          {
-            src: "/pwa-icons/icon-512x512.svg",
-            sizes: "512x512",
-            type: "image/svg+xml",
+            src: "/pwa-icons/icon-144x144.png",
+            sizes: "144x144",
+            type: "image/png",
             purpose: "any",
           },
           {
-            src: "/pwa-icons/icon-512x512.maskable.svg",
+            src: "/pwa-icons/icon-192x192.png",
+            sizes: "192x192",
+            type: "image/png",
+            purpose: "any",
+          },
+          {
+            src: "/pwa-icons/icon-384x384.png",
+            sizes: "384x384",
+            type: "image/png",
+            purpose: "any",
+          },
+          {
+            src: "/pwa-icons/icon-512x512.png",
             sizes: "512x512",
-            type: "image/svg+xml",
+            type: "image/png",
+            purpose: "any",
+          },
+          {
+            src: "/pwa-icons/icon-512x512-maskable.png",
+            sizes: "512x512",
+            type: "image/png",
             purpose: "maskable",
           },
         ],
